@@ -301,6 +301,16 @@
   .rank-1 { background: #FEF3C7; color: #B45309; border: 1px solid #F59E0B; }
   .rank-2 { background: #F1F5F9; color: #334155; border: 1px solid #94A3B8; }
   .rank-3 { background: #FFEDD5; color: #9A3412; border: 1px solid #FB923C; }
+  .etf-badge {
+    display: inline-block;
+    background: var(--navy);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
   .ticker-chip {
     display: inline-block;
     background: var(--accent-soft);
@@ -355,6 +365,7 @@
     margin-bottom: 20px;
     font-size: 0.85rem;
     color: #334155;
+    white-space: pre-line;
   }
   .inactive-box {
     text-align: center;
@@ -371,7 +382,7 @@
 <header>
   <div class="header-inner">
     <div>
-      <span class="brand-tag">Equipo Marconi · Competencia IFA</span>
+      <span class="brand-tag">Equipo Marconi · Competencia de ETFs Armados</span>
       <h1 id="mainTitle">ETF & Stock Challenge 2027</h1>
       <div class="sub" id="lastUpdated">Cargando datos...</div>
     </div>
@@ -381,7 +392,7 @@
   </div>
   <div class="page-nav">
     <button class="page-btn active" data-page="general">📊 Página 1 · Panorama General & Rankings</button>
-    <button class="page-btn" data-page="detalle">🔍 Página 2 · Análisis por Cartera Individual</button>
+    <button class="page-btn" data-page="detalle">🔍 Página 2 · Análisis por ETF Individual</button>
   </div>
 </header>
 
@@ -403,7 +414,7 @@
 let DATA = null;
 let currentPage = 'general';
 let currentStage = 'apertura';
-let selectedIfaName = null;
+let selectedEtfName = null;
 let charts = {};
 
 function destroyCharts() {
@@ -426,7 +437,7 @@ async function init() {
     const res = await fetch('dashboard_data.json?t=' + Date.now());
     DATA = await res.json();
     document.getElementById('mainTitle').textContent = DATA.torneo_nombre || 'ETF & Stock Challenge 2027';
-    document.getElementById('lastUpdated').textContent = `Última actualización: ${DATA.actualizado_el} · Carteras equiponderadas (20% por activo)`;
+    document.getElementById('lastUpdated').textContent = `Última actualización: ${DATA.actualizado_el} · ETFs equiponderados (5 activos · 20% c/u)`;
     renderApp();
   } catch (e) {
     document.getElementById('mainContent').innerHTML = `<div class="inactive-box">No se pudo cargar <code>dashboard_data.json</code>. Ejecutá <code>python update_data.py</code> primero.</div>`;
@@ -451,8 +462,8 @@ document.querySelectorAll('.stage-tab').forEach(btn => {
   });
 });
 
-function switchToDetail(ifaName) {
-  selectedIfaName = ifaName;
+function switchToDetail(etfName) {
+  selectedEtfName = etfName;
   currentPage = 'detalle';
   document.querySelectorAll('.page-btn').forEach(b => {
     b.classList.toggle('active', b.dataset.page === 'detalle');
@@ -473,7 +484,7 @@ function renderApp() {
     document.getElementById('mainContent').innerHTML = `
       <div class="inactive-box">
         <h3 style="color:var(--navy); margin-bottom:6px;">${stage ? stage.titulo : 'Etapa'} aún sin datos activos</h3>
-        <p>Las carteras de esta etapa se cargarán al inicio del período (${stage ? stage.start_date : ''}).</p>
+        <p>Los ETFs de esta etapa se cargarán al inicio del período (${stage ? stage.start_date : ''}).</p>
       </div>`;
     return;
   }
@@ -485,8 +496,8 @@ function renderApp() {
     banner.style.display = 'none';
   }
 
-  if (!selectedIfaName || !stage.participantes.some(p => p.nombre === selectedIfaName)) {
-    selectedIfaName = stage.participantes[0].nombre;
+  if (!selectedEtfName || !stage.participantes.some(p => p.nombre === selectedEtfName)) {
+    selectedEtfName = stage.participantes[0].nombre;
   }
 
   if (currentPage === 'general') {
@@ -527,12 +538,12 @@ function renderGeneralPage(stage) {
     <div class="panel">
       <div class="panel-header">
         <div>
-          <div class="panel-title">📈 Evolución General Base 100 · Top 5 Carteras vs. Benchmarks</div>
-          <div style="font-size:0.78rem; color:var(--muted);">Alterná entre el Top 5 de IFAs y el promedio de cada Oficial Comercial</div>
+          <div class="panel-title">📈 Evolución General Base 100 · Top 5 ETFs vs. Benchmarks</div>
+          <div style="font-size:0.78rem; color:var(--muted);">Alterná entre el Top 5 de ETFs armados y el promedio de cada Oficial Comercial</div>
         </div>
         <div class="controls">
           <select id="genChartMode" style="font-weight:600;">
-            <option value="TOP5">Mostrar: Top 5 Carteras Individuales</option>
+            <option value="TOP5">Mostrar: Top 5 ETFs Individuales</option>
             <option value="OFICIALES">Mostrar: Promedio por Oficial Comercial</option>
           </select>
         </div>
@@ -545,7 +556,7 @@ function renderGeneralPage(stage) {
     <!-- KPIS GENERALES -->
     <div class="kpi-grid">
       <div class="kpi-card">
-        <div class="kpi-label">🥇 Líder Retorno Total</div>
+        <div class="kpi-label">🥇 ETF Líder Retorno Total</div>
         <div class="kpi-val ${clsPct(leader.retorno_pct)}">${fmtPct(leader.retorno_pct)}</div>
         <div class="kpi-sub"><strong>${leader.nombre}</strong> (${leader.oficial})</div>
       </div>
@@ -562,7 +573,7 @@ function renderGeneralPage(stage) {
       <div class="kpi-card">
         <div class="kpi-label">🏆 Oficial Líder (Promedio)</div>
         <div class="kpi-val ${topOficial ? clsPct(topOficial.retorno_promedio_pct) : ''}">${topOficial ? fmtPct(topOficial.retorno_promedio_pct) : '-'}</div>
-        <div class="kpi-sub">${topOficial ? `<strong>${topOficial.oficial}</strong> (${topOficial.cantidad_ifas} IFAs)` : '-'}</div>
+        <div class="kpi-sub">${topOficial ? `<strong>${topOficial.oficial}</strong> (${topOficial.cantidad_ifas} ETFs)` : '-'}</div>
       </div>
     </div>
 
@@ -571,9 +582,9 @@ function renderGeneralPage(stage) {
     <!-- LEADERBOARD INDIVIDUAL -->
     <div class="panel">
       <div class="panel-header">
-        <div class="panel-title">📊 Leaderboard Individual de IFAs (${parts.length} carteras)</div>
+        <div class="panel-title">📊 Leaderboard de ETFs (${parts.length} carteras)</div>
         <div class="controls">
-          <input type="text" id="searchInput" placeholder="Buscar IFA o ticker (ej. NVDA)...">
+          <input type="text" id="searchInput" placeholder="Buscar ETF (ej. NBP) o activo (ej. NVDA)...">
           <select id="oficialSelect">${oficialesOptions}</select>
           <select id="sortSelect">
             <option value="retorno_pct">Ordenar: Mayor Retorno Total</option>
@@ -588,9 +599,9 @@ function renderGeneralPage(stage) {
           <thead>
             <tr>
               <th>Pos</th>
-              <th>IFA / Participante</th>
+              <th>ETF (Ticker)</th>
               <th>Oficial</th>
-              <th>Cartera (20% c/u)</th>
+              <th>Composición (20% c/u)</th>
               <th class="num">Retorno</th>
               <th class="num">5 Días</th>
               <th class="num">Alfa vs SPY</th>
@@ -602,14 +613,14 @@ function renderGeneralPage(stage) {
           <tbody id="rankingBody"></tbody>
         </table>
       </div>
-      <div style="font-size:0.76rem; color:var(--muted); margin-top:10px;">💡 Hacé clic sobre cualquier fila o en "Analizar" para abrir su detalle completo en la Página 2.</div>
+      <div style="font-size:0.76rem; color:var(--muted); margin-top:10px;">💡 Hacé clic sobre cualquier fila o en "Analizar" para abrir la ficha detallada del ETF en la Página 2.</div>
     </div>
 
     <!-- COPA DE OFICIALES + ACTIVOS MÁS ELEGIDOS -->
     <div class="two-col">
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">🏛️ Copa de Oficiales (Promedio de sus IFAs)</div>
+          <div class="panel-title">🏛️ Copa de Oficiales (Promedio de sus ETFs)</div>
         </div>
         <div class="table-wrap">
           <table>
@@ -617,10 +628,10 @@ function renderGeneralPage(stage) {
               <tr>
                 <th>Pos</th>
                 <th>Oficial</th>
-                <th class="num">IFAs</th>
+                <th class="num">ETFs</th>
                 <th class="num">Ret. Prom.</th>
                 <th class="num">Sharpe Prom.</th>
-                <th>Mejor IFA</th>
+                <th>Mejor ETF</th>
               </tr>
             </thead>
             <tbody id="oficialesBody"></tbody>
@@ -630,14 +641,14 @@ function renderGeneralPage(stage) {
 
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">🔥 Activos Más Elegidos por el Equipo</div>
+          <div class="panel-title">🔥 Activos Más Elegidos en los ETFs</div>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Ticker</th>
-                <th class="num">Carteras</th>
+                <th class="num">ETFs</th>
                 <th class="num">% Equipo</th>
                 <th class="num">Retorno</th>
               </tr>
@@ -653,7 +664,7 @@ function renderGeneralPage(stage) {
       <div class="panel-header">
         <div>
           <div class="panel-title">🎯 Mapa Riesgo vs. Retorno del Equipo (Frontera Eficiente)</div>
-          <div style="font-size:0.78rem; color:var(--muted);">Volatilidad anualizada (eje X) vs. Retorno acumulado (eje Y) de todas las carteras y benchmarks</div>
+          <div style="font-size:0.78rem; color:var(--muted);">Volatilidad anualizada (eje X) vs. Retorno acumulado (eje Y) de todos los ETFs y benchmarks</div>
         </div>
       </div>
       <div class="chart-container-sm">
@@ -690,7 +701,7 @@ function renderGenPerfChart(stage) {
           Number((members.reduce((acc, m) => acc + (m.serie[dIdx] || 100), 0) / members.length).toFixed(2))
         );
         datasets.push({
-          label: `${o.oficial} (${o.cantidad_ifas} IFAs)`,
+          label: `${o.oficial} (${o.cantidad_ifas} ETFs)`,
           data: avgS,
           borderColor: palette[idx % palette.length],
           backgroundColor: 'transparent',
@@ -771,7 +782,7 @@ function renderGenTable(stage) {
     tr.className = 'main-row';
     tr.innerHTML = `
       <td><span class="rank-badge ${rankCls}">${pos}</span></td>
-      <td><strong>${p.nombre}</strong></td>
+      <td><span class="etf-badge">${p.nombre}</span></td>
       <td><span class="oficial-tag">${p.oficial}</span></td>
       <td>${chips}</td>
       <td class="num ${clsPct(p.retorno_pct)}">${fmtPct(p.retorno_pct)}</td>
@@ -798,7 +809,7 @@ function renderOficialesTable(oficiales) {
         <td class="num">${o.cantidad_ifas}</td>
         <td class="num ${clsPct(o.retorno_promedio_pct)}">${fmtPct(o.retorno_promedio_pct)}</td>
         <td class="num">${o.sharpe_promedio.toFixed(2)}</td>
-        <td>${o.mejor_ifa} <span class="${clsPct(o.mejor_ifa_ret)}">(${fmtPct(o.mejor_ifa_ret)})</span></td>
+        <td><span class="etf-badge" style="font-size:0.75rem;">${o.mejor_ifa}</span> <span class="${clsPct(o.mejor_ifa_ret)}">(${fmtPct(o.mejor_ifa_ret)})</span></td>
       </tr>
     `;
   }).join('');
@@ -827,7 +838,7 @@ function renderGenScatter(stage) {
   const ifaPoints = stage.participantes.map(p => ({
     x: p.volatilidad_pct,
     y: p.retorno_pct,
-    label: `${p.nombre} (Sharpe ${p.sharpe.toFixed(2)})`
+    label: `ETF ${p.nombre} (Sharpe ${p.sharpe.toFixed(2)})`
   }));
 
   const benchPoints = (stage.benchmarks || []).map(b => ({
@@ -841,7 +852,7 @@ function renderGenScatter(stage) {
     data: {
       datasets: [
         {
-          label: 'Carteras IFAs',
+          label: 'ETFs Armados',
           data: ifaPoints,
           backgroundColor: 'rgba(0, 115, 230, 0.8)',
           borderColor: '#0B1F3A',
@@ -879,14 +890,14 @@ function renderGenScatter(stage) {
 }
 
 /* ==========================================================================
-   PÁGINA 2: ANÁLISIS DETALLADO POR CARTERA INDIVIDUAL
+   PÁGINA 2: ANÁLISIS DETALLADO POR ETF INDIVIDUAL
    ========================================================================== */
 function renderDetailPage(stage) {
   const parts = stage.participantes;
-  const p = parts.find(x => x.nombre === selectedIfaName) || parts[0];
+  const p = parts.find(x => x.nombre === selectedEtfName) || parts[0];
   const rankPos = parts.findIndex(x => x.nombre === p.nombre) + 1;
 
-  const ifaSelectOptions = parts.map((item, idx) =>
+  const etfSelectOptions = parts.map((item, idx) =>
     `<option value="${item.nombre}" ${item.nombre === p.nombre ? 'selected' : ''}>#${idx + 1} · ${item.nombre} (${item.oficial}) — ${fmtPct(item.retorno_pct)}</option>`
   ).join('');
 
@@ -912,16 +923,19 @@ function renderDetailPage(stage) {
   }).join('');
 
   document.getElementById('mainContent').innerHTML = `
-    <!-- SELECTOR DE CARTERA Y BENCHMARK -->
+    <!-- SELECTOR DE ETF Y BENCHMARK -->
     <div class="selector-hero">
       <div>
-        <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--accent); letter-spacing:0.04em;">Ficha de Cartera Individual · Posición #${rankPos} de ${parts.length}</div>
-        <h2 style="font-size:1.35rem; color:var(--navy); margin-top:2px;">${p.nombre} <span class="oficial-tag" style="vertical-align:middle; margin-left:6px;">Oficial: ${p.oficial}</span></h2>
+        <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--accent); letter-spacing:0.04em;">Ficha de ETF Individual · Posición #${rankPos} de ${parts.length}</div>
+        <h2 style="font-size:1.4rem; color:var(--navy); margin-top:4px; display:flex; align-items:center; gap:10px;">
+          <span class="etf-badge" style="font-size:1.1rem; padding:4px 12px;">${p.nombre}</span>
+          <span class="oficial-tag">Oficial: ${p.oficial}</span>
+        </h2>
       </div>
       <div class="controls">
         <div>
-          <label style="display:block; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:3px;">SELECCIONAR CARTERA (IFA)</label>
-          <select id="detIfaSelect" style="min-width:270px; font-weight:700; border-color:#93C5FD;">${ifaSelectOptions}</select>
+          <label style="display:block; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:3px;">SELECCIONAR ETF</label>
+          <select id="detEtfSelect" style="min-width:260px; font-weight:700; border-color:#93C5FD;">${etfSelectOptions}</select>
         </div>
         <div>
           <label style="display:block; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:3px;">COMPARAR CONTRA BENCHMARK</label>
@@ -930,9 +944,10 @@ function renderDetailPage(stage) {
       </div>
     </div>
 
-    ${p.tesis ? `<div class="tesis-banner">📝 <strong>Tesis de inversión:</strong> "${p.tesis}"</div>` : ''}
+    ${p.tesis ? `<div class="tesis-banner">📝 <strong>Tesis de inversión (${p.nombre}):</strong>
+"${p.tesis}"</div>` : ''}
 
-    <!-- MÉTRICAS COMPLETAS DE LA CARTERA -->
+    <!-- MÉTRICAS COMPLETAS DEL ETF -->
     <div class="kpi-grid">
       <div class="kpi-card">
         <div class="kpi-label">Retorno Acumulado</div>
@@ -961,11 +976,11 @@ function renderDetailPage(stage) {
       </div>
     </div>
 
-    <!-- GRÁFICO EVOLUCIÓN CARTERA VS BENCHMARK -->
+    <!-- GRÁFICO EVOLUCIÓN ETF VS BENCHMARK -->
     <div class="panel">
       <div class="panel-header">
         <div>
-          <div class="panel-title">📈 Evolución Base 100 · ${p.nombre} vs. Benchmark</div>
+          <div class="panel-title">📈 Evolución Base 100 · ETF ${p.nombre} vs. Benchmark</div>
           <div style="font-size:0.78rem; color:var(--muted);">Trayectoria diaria acumulada desde el inicio del período</div>
         </div>
       </div>
@@ -978,7 +993,7 @@ function renderDetailPage(stage) {
     <div class="two-col-eq">
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title">🧩 Composición y Contribución (20% c/u)</div>
+          <div class="panel-title">🧩 Composición de ${p.nombre} y Contribución (20% c/u)</div>
         </div>
         <div class="table-wrap">
           <table>
@@ -987,7 +1002,7 @@ function renderDetailPage(stage) {
                 <th>Activo</th>
                 <th class="num">Peso</th>
                 <th class="num">Retorno Activo</th>
-                <th class="num">Aporte a Cartera</th>
+                <th class="num">Aporte al ETF</th>
               </tr>
             </thead>
             <tbody>${activosRows}</tbody>
@@ -1009,7 +1024,7 @@ function renderDetailPage(stage) {
     <div class="panel">
       <div class="panel-header">
         <div>
-          <div class="panel-title">📉 Perfil de Riesgo: Curva de Drawdown vs. Benchmark</div>
+          <div class="panel-title">📉 Perfil de Riesgo: Curva de Drawdown (${p.nombre}) vs. Benchmark</div>
           <div style="font-size:0.78rem; color:var(--muted);">Caída porcentual desde el máximo previo alcanzado en cada rueda</div>
         </div>
       </div>
@@ -1019,8 +1034,8 @@ function renderDetailPage(stage) {
     </div>
   `;
 
-  document.getElementById('detIfaSelect').addEventListener('change', (e) => {
-    selectedIfaName = e.target.value;
+  document.getElementById('detEtfSelect').addEventListener('change', (e) => {
+    selectedEtfName = e.target.value;
     renderDetailPage(stage);
   });
   document.getElementById('detBenchSelect').addEventListener('change', () => {
@@ -1059,13 +1074,12 @@ function updateDetailBenchComparison(stage, p) {
     subEl.innerHTML = `${bench.ticker}: <span class="${clsPct(bench.retorno_pct)}">${fmtPct(bench.retorno_pct)}</span>`;
   }
 
-  // 1. Line chart Base 100
   const ctx1 = document.getElementById('detPerfChart').getContext('2d');
   if (charts.detPerf) charts.detPerf.destroy();
 
   const ds1 = [
     {
-      label: `${p.nombre} (${p.oficial})`,
+      label: `ETF ${p.nombre} (${p.oficial})`,
       data: p.serie,
       borderColor: '#0073E6',
       backgroundColor: 'rgba(0, 115, 230, 0.10)',
@@ -1103,7 +1117,6 @@ function updateDetailBenchComparison(stage, p) {
     }
   });
 
-  // 2. Drawdown chart
   const ctx2 = document.getElementById('detDdChart').getContext('2d');
   if (charts.detDd) charts.detDd.destroy();
 
@@ -1194,20 +1207,20 @@ document.getElementById('copyWaBtn').addEventListener('click', () => {
   txt += `📊 *${st.titulo}* (Actualizado: ${DATA.actualizado_el})
 
 `;
-  txt += `🥇 *Top 5 Carteras Individuales:*
+  txt += `🥇 *Top 5 ETFs Individuales:*
 `;
   top5.forEach((p, i) => {
     txt += `${i + 1}. *${p.nombre}* (${p.oficial}): *${fmtPct(p.retorno_pct)}* | Sharpe: ${p.sharpe.toFixed(2)}
 `;
   });
   txt += `
-⚖️ *Mejor Ratio de Sharpe:* ${bestSharpe.nombre} (*${bestSharpe.sharpe.toFixed(2)}*)
+⚖️ *Mejor Ratio de Sharpe:* *${bestSharpe.nombre}* (${bestSharpe.sharpe.toFixed(2)})
 `;
   txt += `
-🏛️ *Copa de Oficiales (Promedio IFAs):*
+🏛️ *Copa de Oficiales (Promedio ETFs):*
 `;
   topOf.forEach((o, i) => {
-    txt += `${i + 1}. *${o.oficial}* (${o.cantidad_ifas} IFAs): *${fmtPct(o.retorno_promedio_pct)}*
+    txt += `${i + 1}. *${o.oficial}* (${o.cantidad_ifas} ETFs): *${fmtPct(o.retorno_promedio_pct)}*
 `;
   });
   if (spy || qqq) {

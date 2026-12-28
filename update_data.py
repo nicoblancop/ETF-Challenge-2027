@@ -22,15 +22,17 @@ def parse_ms_forms_excel(excel_path):
     if df.empty:
         return []
 
-    # Map columns dynamically so slight punctuation changes in MS Forms never break the script
     cols = list(df.columns)
     col_id = next((c for c in cols if c.strip().upper() == "ID"), cols[0])
-    col_end = next((c for c in cols if "finalización" in c.lower() or "modificación" in c.lower()), None)
-    col_name = next((c for c in cols if "nombre y apellido" in c.lower() or "razón social" in c.lower()), None)
-    if not col_name:
-        # Fallback to second 'Nombre' column if MS Forms named it 'Nombre2'
-        name_cols = [c for c in cols if "nombre" in c.lower()]
-        col_name = name_cols[-1] if name_cols else cols[4]
+
+    # Advisor name used strictly internally to deduplicate multiple submissions by the same person
+    col_advisor = next((c for c in cols if "nombre y apellido" in c.lower() or "razón social" in c.lower()), None)
+    if not col_advisor:
+        name_cols = [c for c in cols if c.strip().lower().startswith("nombre")]
+        col_advisor = name_cols[-1] if name_cols else cols[4]
+
+    # Public ETF Ticker Name ("Nombre del Ticker:")
+    col_etf_name = next((c for c in cols if "nombre del ticker" in c.lower() or "nombre del etf" in c.lower()), None)
 
     col_oficial = next((c for c in cols if "oficial" in c.lower()), None)
     col_tesis = next((c for c in cols if "tesis" in c.lower()), None)
@@ -44,15 +46,21 @@ def parse_ms_forms_excel(excel_path):
     if len(ticker_cols) < 5:
         raise ValueError(f"No se encontraron las 5 columnas de tickers en {excel_path}. Columnas detectadas: {cols}")
 
-    # Sort by ID ascending so latest submission overwrites earlier ones if same participant submits twice
     if col_id in df.columns:
         df = df.sort_values(by=col_id, ascending=True)
 
     participants_map = {}
-    for _, row in df.iterrows():
-        raw_name = str(row.get(col_name, "")).strip()
-        if not raw_name or raw_name.lower() == "nan":
+    for idx, row in df.iterrows():
+        raw_advisor = str(row.get(col_advisor, "")).strip()
+        raw_etf = str(row.get(col_etf_name, "")).strip().upper() if col_etf_name else ""
+
+        if (not raw_etf or raw_etf == "NAN") and (not raw_advisor or raw_advisor.lower() == "nan"):
             continue
+
+        # Fallback if someone left "Nombre del Ticker:" empty
+        if not raw_etf or raw_etf == "NAN":
+            parts = [w[0] for w in raw_advisor.upper().split() if w]
+            raw_etf = ("".join(parts)[:4] or f"ETF{idx+1}")
 
         oficial = str(row.get(col_oficial, "Sin Asignar")).strip() if col_oficial else "Sin Asignar"
         if not oficial or oficial.lower() == "nan":
@@ -69,12 +77,12 @@ def parse_ms_forms_excel(excel_path):
                 tickers.append(t)
 
         if len(tickers) != 5:
-            print(f"[WARN] Participante '{raw_name}' tiene {len(tickers)} tickers válidos ({tickers}). Se omite.")
+            print(f"[WARN] ETF '{raw_etf}' tiene {len(tickers)} tickers válidos ({tickers}). Se omite.")
             continue
 
-        key = raw_name.lower()
-        participants_map[key] = {
-            "nombre": raw_name,
+        dedup_key = raw_advisor.lower() if (raw_advisor and raw_advisor.lower() != "nan") else raw_etf.lower()
+        participants_map[dedup_key] = {
+            "nombre": raw_etf,
             "oficial": oficial,
             "tickers": tickers,
             "tesis": tesis,
@@ -88,7 +96,6 @@ def fetch_prices(tickers, start_str, end_str):
     if not unique_tickers:
         return pd.DataFrame(), {}
 
-    # Download a few extra days prior to start_str to capture the reference close right before start_date
     start_dt = datetime.strptime(start_str, "%Y-%m-%d") - timedelta(days=7)
     end_dt = datetime.strptime(end_str, "%Y-%m-%d") + timedelta(days=1)
 
@@ -112,7 +119,6 @@ def fetch_prices(tickers, start_str, end_str):
 
     closes = closes.ffill().dropna(how="all")
 
-    # Anchor base price at last available close strictly before start_date (or first trading day >= start_date)
     pre_start = closes[closes.index < start_str]
     on_or_after = closes[closes.index >= start_str]
 
@@ -126,17 +132,7 @@ def fetch_prices(tickers, start_str, end_str):
         prices = on_or_after
 
     prices = prices.ffill().bfill()
-
-    # Fetch short names safely
-    names_map = {}
-    for t in unique_tickers:
-        try:
-            info = yf.Ticker(t).fast_info
-            names_map[t] = t
-        except Exception:
-            names_map[t] = t
-
-    return prices, names_map
+    return prices, {t: t for t in unique_tickers}
 
 
 def compute_metrics(series_base100, rf_annual=0.042):
@@ -186,7 +182,6 @@ def process_stage(stage_key, stage_cfg, benchmarks_cfg, rf_annual, today_str):
             "top_tickers": [],
         }
 
-    # Check if competition start date is still in the future -> run 30-day preview simulation
     preview_mode = today_str < stage_cfg["start_date"]
     if preview_mode:
         sim_end = datetime.strptime(today_str, "%Y-%m-%d")
@@ -220,7 +215,6 @@ def process_stage(stage_key, stage_cfg, benchmarks_cfg, rf_annual, today_str):
     dates_list = [d.strftime("%Y-%m-%d") for d in prices.index]
     norm_prices = prices.div(prices.iloc[0]) * 100.0
 
-    # Benchmarks
     bench_results = []
     spy_ret = 0.0
     for b in benchmarks_cfg:
@@ -237,7 +231,6 @@ def process_stage(stage_key, stage_cfg, benchmarks_cfg, rf_annual, today_str):
                 "serie": [round(float(v), 2) for v in s.values],
             })
 
-    # Participants
     part_results = []
     ticker_counts = {}
     for p in participants:
@@ -249,7 +242,6 @@ def process_stage(stage_key, stage_cfg, benchmarks_cfg, rf_annual, today_str):
         for t in valid_tks:
             ticker_counts[t] = ticker_counts.get(t, 0) + 1
 
-        # Equal-weighted portfolio Base 100 (rebalanced at inception, Buy & Hold)
         port_series = norm_prices[valid_tks].mean(axis=1)
         m = compute_metrics(port_series, rf_annual)
         alfa_spy = round(m["retorno_pct"] - spy_ret, 2)
@@ -286,7 +278,6 @@ def process_stage(stage_key, stage_cfg, benchmarks_cfg, rf_annual, today_str):
     for idx, p in enumerate(part_results, start=1):
         p["rank"] = idx
 
-    # Consenso Equipo Marconi (promedio de todas las carteras)
     consenso_obj = None
     if part_results:
         all_series_df = pd.DataFrame({p["nombre"]: p["serie"] for p in part_results}, index=prices.index)
@@ -299,7 +290,6 @@ def process_stage(stage_key, stage_cfg, benchmarks_cfg, rf_annual, today_str):
             "serie": [round(float(v), 2) for v in consenso_series.values],
         }
 
-    # Copa de Oficiales
     oficiales_map = {}
     for p in part_results:
         of = p["oficial"]
@@ -327,7 +317,6 @@ def process_stage(stage_key, stage_cfg, benchmarks_cfg, rf_annual, today_str):
     for idx, o in enumerate(oficiales_results, start=1):
         o["rank"] = idx
 
-    # Top tickers más elegidos
     top_tickers = []
     for tk, cnt in sorted(ticker_counts.items(), key=lambda x: (-x[1], x[0])):
         tk_ret = (norm_prices[tk].iloc[-1] / norm_prices[tk].iloc[0] - 1.0) * 100.0
@@ -359,7 +348,6 @@ def build_annual(apertura, clausura, rf_annual):
     if not apertura.get("activa"):
         return {"activa": False}
 
-    # If Clausura is not active yet, Annual mirrors Apertura
     if not clausura.get("activa"):
         return {
             "activa": True,
@@ -370,9 +358,9 @@ def build_annual(apertura, clausura, rf_annual):
             "oficiales": apertura["oficiales"],
             "benchmarks": apertura["benchmarks"],
             "consenso": apertura["consenso"],
+            "top_tickers": apertura.get("top_tickers", []),
         }
 
-    # Chain S1 + S2 compounded returns for participants present in either or both
     ap_map = {p["nombre"].lower(): p for p in apertura["participantes"]}
     cl_map = {p["nombre"].lower(): p for p in clausura["participantes"]}
     all_keys = set(ap_map.keys()) | set(cl_map.keys())
@@ -404,6 +392,7 @@ def build_annual(apertura, clausura, rf_annual):
             "volatilidad_pct": m["volatilidad_pct"],
             "sharpe": m["sharpe"],
             "max_drawdown_pct": m["max_drawdown_pct"],
+            "activos": ref.get("activos", []),
             "serie": list(full_series.values),
         })
 
@@ -411,15 +400,17 @@ def build_annual(apertura, clausura, rf_annual):
     for idx, p in enumerate(annual_parts, start=1):
         p["rank"] = idx
 
-    # Chain benchmarks
     b1_map = {b["ticker"]: b for b in apertura["benchmarks"]}
     b2_map = {b["ticker"]: b for b in clausura["benchmarks"]}
     annual_bench = []
+    spy_ann_ret = 0.0
     for tk, b1 in b1_map.items():
         b2 = b2_map.get(tk)
         r1 = b1["retorno_pct"] / 100.0
         r2 = (b2["retorno_pct"] / 100.0) if b2 else 0.0
         comp_ret = ((1.0 + r1) * (1.0 + r2) - 1.0) * 100.0
+        if tk == "SPY":
+            spy_ann_ret = comp_ret
         s1_s = b1["serie"]
         s2_s = [round(s1_s[-1] * (v / 100.0), 2) for v in (b2["serie"] if b2 else [])]
         full_s = pd.Series(s1_s + s2_s)
@@ -428,12 +419,15 @@ def build_annual(apertura, clausura, rf_annual):
             "ticker": tk,
             "nombre": b1["nombre"],
             "retorno_pct": round(comp_ret, 2),
+            "volatilidad_pct": bm["volatilidad_pct"],
             "sharpe": bm["sharpe"],
             "max_drawdown_pct": bm["max_drawdown_pct"],
             "serie": list(full_s.values),
         })
 
-    # Oficiales annual
+    for p in annual_parts:
+        p["alfa_spy_pct"] = round(p["retorno_pct"] - spy_ann_ret, 2)
+
     of_map = {}
     for p in annual_parts:
         of_map.setdefault(p["oficial"], []).append(p)
@@ -461,6 +455,7 @@ def build_annual(apertura, clausura, rf_annual):
         "participantes": annual_parts,
         "oficiales": annual_of,
         "benchmarks": annual_bench,
+        "top_tickers": clausura.get("top_tickers", []),
     }
 
 
