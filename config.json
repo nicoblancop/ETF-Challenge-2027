@@ -1,0 +1,40 @@
+{
+  "torneo_nombre": "ETF & Stock Challenge 2027 – Equipo Marconi",
+  "risk_free_rate": 0.042,
+  "benchmarks": [
+    {
+      "ticker": "SPY",
+      "nombre": "S&P 500 (SPY)"
+    },
+    {
+      "ticker": "QQQ",
+      "nombre": "Nasdaq 100 (QQQ)"
+    },
+    {
+      "ticker": "ACWI",
+      "nombre": "MSCI World (ACWI)"
+    },
+    {
+      "ticker": "ARGT",
+      "nombre": "MSCI Argentina (ARGT)"
+    },
+    {
+      "ticker": "EEM",
+      "nombre": "Emergentes (EEM)"
+    }
+  ],
+  "etapas": {
+    "apertura": {
+      "titulo": "Torneo Apertura (S1)",
+      "start_date": "2027-01-04",
+      "end_date": "2027-06-30",
+      "excel_path": "data/apertura_2027.xlsx"
+    },
+    "clausura": {
+      "titulo": "Torneo Clausura (S2)",
+      "start_date": "2027-07-01",
+      "end_date": "2027-12-30",
+      "excel_path": "data/clausura_2027.xlsx"
+    }
+  }
+}

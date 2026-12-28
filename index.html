@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETF & Stock Challenge 2027 | Equipo Marconi</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #0B1F3A;
+    --navy-mid: #132F54;
+    --accent: #0073E6;
+    --accent-soft: #EBF5FF;
+    --bg: #F3F6FA;
+    --card: #FFFFFF;
+    --border: #DCE3EE;
+    --text: #1E293B;
+    --muted: #64748B;
+    --green: #059669;
+    --green-bg: #ECFDF5;
+    --red: #DC2626;
+    --red-bg: #FEF2F2;
+    --amber: #D97706;
+    --amber-bg: #FFFBEB;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+    color: #fff;
+    padding: 20px 28px 0;
+    border-bottom: 3px solid var(--accent);
+  }
+  .header-inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 18px;
+  }
+  .brand-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(0, 115, 230, 0.28);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+    color: #93C5FD;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+  }
+  header h1 {
+    font-size: 1.42rem;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+  header .sub {
+    font-size: 0.83rem;
+    color: #CBD5E1;
+    margin-top: 2px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .page-nav {
+    max-width: 1380px;
+    margin: 0 auto;
+    display: flex;
+    gap: 6px;
+  }
+  .page-btn {
+    padding: 11px 22px;
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    border-top-left-radius: 9px;
+    border-top-right-radius: 9px;
+    color: #CBD5E1;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .page-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+  .page-btn.active {
+    background: var(--bg);
+    color: var(--navy);
+  }
+  .btn {
+    padding: 9px 15px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: #F8FAFC; }
+  .btn-wa {
+    background: #10B981;
+    color: #fff;
+    border-color: #10B981;
+  }
+  .btn-wa:hover { background: #059669; border-color: #059669; }
+  .container {
+    max-width: 1380px;
+    margin: 20px auto 60px;
+    padding: 0 24px;
+  }
+  .banner-preview {
+    background: var(--amber-bg);
+    border: 1px solid #FDE68A;
+    color: #92400E;
+    padding: 11px 16px;
+    border-radius: 9px;
+    font-size: 0.84rem;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .stage-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .stage-tab {
+    padding: 9px 18px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .stage-tab.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .panel-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .controls input, .controls select {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 0.84rem;
+    outline: none;
+    background: #fff;
+    color: var(--text);
+  }
+  .controls input:focus, .controls select:focus { border-color: var(--accent); }
+  .chart-container {
+    position: relative;
+    height: 350px;
+    width: 100%;
+  }
+  .chart-container-sm {
+    position: relative;
+    height: 280px;
+    width: 100%;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .kpi-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .kpi-val {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-top: 3px;
+  }
+  .kpi-sub {
+    font-size: 0.79rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .bench-strip {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .bench-pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bench-pill strong { color: var(--navy); }
+  .pos { color: var(--green); font-weight: 700; }
+  .neg { color: var(--red); font-weight: 700; }
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  th {
+    background: #F8FAFC;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th.num, td.num { text-align: right; }
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr.main-row { cursor: pointer; transition: background 0.12s; }
+  tr.main-row:hover { background: #F8FAFC; }
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-weight: 800;
+    font-size: 0.8rem;
+    background: #E2E8F0;
+    color: var(--navy);
+  }
+  .rank-1 { background: #FEF3C7; color: #B45309; border: 1px solid #F59E0B; }
+  .rank-2 { background: #F1F5F9; color: #334155; border: 1px solid #94A3B8; }
+  .rank-3 { background: #FFEDD5; color: #9A3412; border: 1px solid #FB923C; }
+  .ticker-chip {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--navy);
+    border: 1px solid #BFDBFE;
+    font-weight: 700;
+    font-size: 0.74rem;
+    padding: 2px 7px;
+    border-radius: 5px;
+    margin: 2px 2px 2px 0;
+  }
+  .oficial-tag {
+    display: inline-block;
+    background: #F1F5F9;
+    color: #334155;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 20px;
+  }
+  .two-col-eq {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 960px) {
+    .two-col, .two-col-eq { grid-template-columns: 1fr; }
+  }
+  .selector-hero {
+    background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+    border: 1px solid #BFDBFE;
+    border-left: 5px solid var(--accent);
+    border-radius: 11px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .tesis-banner {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-size: 0.85rem;
+    color: #334155;
+  }
+  .inactive-box {
+    text-align: center;
+    padding: 48px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <span class="brand-tag">Equipo Marconi · Competencia IFA</span>
+      <h1 id="mainTitle">ETF & Stock Challenge 2027</h1>
+      <div class="sub" id="lastUpdated">Cargando datos...</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-wa" id="copyWaBtn">📋 Copiar Podio WhatsApp</button>
+    </div>
+  </div>
+  <div class="page-nav">
+    <button class="page-btn active" data-page="general">📊 Página 1 · Panorama General & Rankings</button>
+    <button class="page-btn" data-page="detalle">🔍 Página 2 · Análisis por Cartera Individual</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="banner-preview" id="previewBanner"></div>
+
+  <div class="top-bar">
+    <div class="stage-tabs">
+      <button class="stage-tab active" data-stage="apertura">Torneo Apertura (S1)</button>
+      <button class="stage-tab" data-stage="clausura">Torneo Clausura (S2)</button>
+      <button class="stage-tab" data-stage="anual">Tabla Anual 2027</button>
+    </div>
+  </div>
+
+  <div id="mainContent"></div>
+</div>
+
+<script>
+let DATA = null;
+let currentPage = 'general';
+let currentStage = 'apertura';
+let selectedIfaName = null;
+let charts = {};
+
+function destroyCharts() {
+  Object.values(charts).forEach(c => { if (c) c.destroy(); });
+  charts = {};
+}
+
+function fmtPct(v) {
+  if (v === null || v === undefined || isNaN(v)) return '-';
+  const sign = v > 0 ? '+' : '';
+  return `${sign}${v.toFixed(2)}%`;
+}
+function clsPct(v) {
+  if (v === null || v === undefined || isNaN(v)) return '';
+  return v >= 0 ? 'pos' : 'neg';
+}
+
+async function init() {
+  try {
+    const res = await fetch('dashboard_data.json?t=' + Date.now());
+    DATA = await res.json();
+    document.getElementById('mainTitle').textContent = DATA.torneo_nombre || 'ETF & Stock Challenge 2027';
+    document.getElementById('lastUpdated').textContent = `Última actualización: ${DATA.actualizado_el} · Carteras equiponderadas (20% por activo)`;
+    renderApp();
+  } catch (e) {
+    document.getElementById('mainContent').innerHTML = `<div class="inactive-box">No se pudo cargar <code>dashboard_data.json</code>. Ejecutá <code>python update_data.py</code> primero.</div>`;
+  }
+}
+
+document.querySelectorAll('.page-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentPage = btn.dataset.page;
+    renderApp();
+  });
+});
+
+document.querySelectorAll('.stage-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.stage-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentStage = btn.dataset.stage;
+    renderApp();
+  });
+});
+
+function switchToDetail(ifaName) {
+  selectedIfaName = ifaName;
+  currentPage = 'detalle';
+  document.querySelectorAll('.page-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === 'detalle');
+  });
+  renderApp();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderApp() {
+  if (!DATA) return;
+  destroyCharts();
+
+  const stage = DATA[currentStage];
+  const banner = document.getElementById('previewBanner');
+
+  if (!stage || !stage.activa || !stage.participantes || stage.participantes.length === 0) {
+    banner.style.display = 'none';
+    document.getElementById('mainContent').innerHTML = `
+      <div class="inactive-box">
+        <h3 style="color:var(--navy); margin-bottom:6px;">${stage ? stage.titulo : 'Etapa'} aún sin datos activos</h3>
+        <p>Las carteras de esta etapa se cargarán al inicio del período (${stage ? stage.start_date : ''}).</p>
+      </div>`;
+    return;
+  }
+
+  if (stage.preview_mode) {
+    banner.style.display = 'block';
+    banner.innerHTML = `⚠️ <strong>Modo Previsualización (Backtest reciente ${stage.effective_start} al ${stage.effective_end}):</strong> La competencia oficial arranca el <strong>${stage.start_date}</strong>. A partir de esa fecha el tracking se reinicia automáticamente en Base 100.`;
+  } else {
+    banner.style.display = 'none';
+  }
+
+  if (!selectedIfaName || !stage.participantes.some(p => p.nombre === selectedIfaName)) {
+    selectedIfaName = stage.participantes[0].nombre;
+  }
+
+  if (currentPage === 'general') {
+    renderGeneralPage(stage);
+  } else {
+    renderDetailPage(stage);
+  }
+}
+
+/* ==========================================================================
+   PÁGINA 1: PANORAMA GENERAL & RANKINGS
+   ========================================================================== */
+function renderGeneralPage(stage) {
+  const parts = stage.participantes;
+  const leader = parts[0];
+  const bestSharpe = [...parts].sort((a, b) => b.sharpe - a.sharpe)[0];
+  const bestDD = [...parts].sort((a, b) => b.max_drawdown_pct - a.max_drawdown_pct)[0];
+  const topOficial = stage.oficiales && stage.oficiales.length ? stage.oficiales[0] : null;
+
+  const benchHtml = (stage.benchmarks || []).map(b => `
+    <div class="bench-pill">
+      <strong>${b.ticker}</strong>
+      <span class="${clsPct(b.retorno_pct)}">${fmtPct(b.retorno_pct)}</span>
+      <span style="color:var(--muted); font-size:0.75rem;">Sharpe ${b.sharpe}</span>
+    </div>
+  `).join('') + (stage.consenso ? `
+    <div class="bench-pill" style="border-color:#93C5FD; background:#EFF6FF;">
+      <strong>Consenso Marconi</strong>
+      <span class="${clsPct(stage.consenso.retorno_pct)}">${fmtPct(stage.consenso.retorno_pct)}</span>
+    </div>` : '');
+
+  const oficialesOptions = ['ALL', ...new Set(parts.map(p => p.oficial))].map(o =>
+    `<option value="${o}">${o === 'ALL' ? 'Todos los Oficiales' : o}</option>`
+  ).join('');
+
+  document.getElementById('mainContent').innerHTML = `
+    <!-- GRÁFICO GENERAL ARRIBA DE TODO -->
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">📈 Evolución General Base 100 · Top 5 Carteras vs. Benchmarks</div>
+          <div style="font-size:0.78rem; color:var(--muted);">Alterná entre el Top 5 de IFAs y el promedio de cada Oficial Comercial</div>
+        </div>
+        <div class="controls">
+          <select id="genChartMode" style="font-weight:600;">
+            <option value="TOP5">Mostrar: Top 5 Carteras Individuales</option>
+            <option value="OFICIALES">Mostrar: Promedio por Oficial Comercial</option>
+          </select>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="genPerfChart"></canvas>
+      </div>
+    </div>
+
+    <!-- KPIS GENERALES -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">🥇 Líder Retorno Total</div>
+        <div class="kpi-val ${clsPct(leader.retorno_pct)}">${fmtPct(leader.retorno_pct)}</div>
+        <div class="kpi-sub"><strong>${leader.nombre}</strong> (${leader.oficial})</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">⚖️ Mejor Ratio de Sharpe</div>
+        <div class="kpi-val">${bestSharpe.sharpe.toFixed(2)}</div>
+        <div class="kpi-sub"><strong>${bestSharpe.nombre}</strong> (${fmtPct(bestSharpe.retorno_pct)})</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">🛡️ Menor Drawdown</div>
+        <div class="kpi-val">${fmtPct(bestDD.max_drawdown_pct)}</div>
+        <div class="kpi-sub"><strong>${bestDD.nombre}</strong></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">🏆 Oficial Líder (Promedio)</div>
+        <div class="kpi-val ${topOficial ? clsPct(topOficial.retorno_promedio_pct) : ''}">${topOficial ? fmtPct(topOficial.retorno_promedio_pct) : '-'}</div>
+        <div class="kpi-sub">${topOficial ? `<strong>${topOficial.oficial}</strong> (${topOficial.cantidad_ifas} IFAs)` : '-'}</div>
+      </div>
+    </div>
+
+    <div class="bench-strip">${benchHtml}</div>
+
+    <!-- LEADERBOARD INDIVIDUAL -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">📊 Leaderboard Individual de IFAs (${parts.length} carteras)</div>
+        <div class="controls">
+          <input type="text" id="searchInput" placeholder="Buscar IFA o ticker (ej. NVDA)...">
+          <select id="oficialSelect">${oficialesOptions}</select>
+          <select id="sortSelect">
+            <option value="retorno_pct">Ordenar: Mayor Retorno Total</option>
+            <option value="sharpe">Ordenar: Mejor Ratio de Sharpe</option>
+            <option value="max_drawdown_pct">Ordenar: Menor Drawdown</option>
+            <option value="retorno_semanal_pct">Ordenar: Retorno Últimos 5 Días</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>IFA / Participante</th>
+              <th>Oficial</th>
+              <th>Cartera (20% c/u)</th>
+              <th class="num">Retorno</th>
+              <th class="num">5 Días</th>
+              <th class="num">Alfa vs SPY</th>
+              <th class="num">Sharpe</th>
+              <th class="num">Max DD</th>
+              <th class="num">Ficha</th>
+            </tr>
+          </thead>
+          <tbody id="rankingBody"></tbody>
+        </table>
+      </div>
+      <div style="font-size:0.76rem; color:var(--muted); margin-top:10px;">💡 Hacé clic sobre cualquier fila o en "Analizar" para abrir su detalle completo en la Página 2.</div>
+    </div>
+
+    <!-- COPA DE OFICIALES + ACTIVOS MÁS ELEGIDOS -->
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🏛️ Copa de Oficiales (Promedio de sus IFAs)</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pos</th>
+                <th>Oficial</th>
+                <th class="num">IFAs</th>
+                <th class="num">Ret. Prom.</th>
+                <th class="num">Sharpe Prom.</th>
+                <th>Mejor IFA</th>
+              </tr>
+            </thead>
+            <tbody id="oficialesBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🔥 Activos Más Elegidos por el Equipo</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ticker</th>
+                <th class="num">Carteras</th>
+                <th class="num">% Equipo</th>
+                <th class="num">Retorno</th>
+              </tr>
+            </thead>
+            <tbody id="topTickersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAPA RIESGO VS RETORNO GLOBAL -->
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">🎯 Mapa Riesgo vs. Retorno del Equipo (Frontera Eficiente)</div>
+          <div style="font-size:0.78rem; color:var(--muted);">Volatilidad anualizada (eje X) vs. Retorno acumulado (eje Y) de todas las carteras y benchmarks</div>
+        </div>
+      </div>
+      <div class="chart-container-sm">
+        <canvas id="genScatterChart"></canvas>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('genChartMode').addEventListener('change', () => renderGenPerfChart(stage));
+  document.getElementById('searchInput').addEventListener('input', () => renderGenTable(stage));
+  document.getElementById('oficialSelect').addEventListener('change', () => renderGenTable(stage));
+  document.getElementById('sortSelect').addEventListener('change', () => renderGenTable(stage));
+
+  renderGenPerfChart(stage);
+  renderGenTable(stage);
+  renderOficialesTable(stage.oficiales || []);
+  renderTopTickers(stage.top_tickers || []);
+  renderGenScatter(stage);
+}
+
+function renderGenPerfChart(stage) {
+  const mode = document.getElementById('genChartMode').value;
+  const ctx = document.getElementById('genPerfChart').getContext('2d');
+  if (charts.genPerf) charts.genPerf.destroy();
+
+  const palette = ['#0073E6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#14B8A6', '#F97316'];
+  const datasets = [];
+
+  if (mode === 'OFICIALES') {
+    (stage.oficiales || []).forEach((o, idx) => {
+      const members = stage.participantes.filter(p => p.oficial === o.oficial);
+      if (members.length) {
+        const avgS = stage.fechas.map((_, dIdx) =>
+          Number((members.reduce((acc, m) => acc + (m.serie[dIdx] || 100), 0) / members.length).toFixed(2))
+        );
+        datasets.push({
+          label: `${o.oficial} (${o.cantidad_ifas} IFAs)`,
+          data: avgS,
+          borderColor: palette[idx % palette.length],
+          backgroundColor: 'transparent',
+          borderWidth: 2.5,
+          tension: 0.2,
+          pointRadius: 0
+        });
+      }
+    });
+  } else {
+    stage.participantes.slice(0, 5).forEach((p, idx) => {
+      datasets.push({
+        label: `#${idx + 1} ${p.nombre}`,
+        data: p.serie,
+        borderColor: palette[idx % palette.length],
+        backgroundColor: 'transparent',
+        borderWidth: 2.5,
+        tension: 0.2,
+        pointRadius: 0
+      });
+    });
+  }
+
+  (stage.benchmarks || []).filter(b => ['SPY', 'QQQ', 'ARGT'].includes(b.ticker)).forEach(b => {
+    datasets.push({
+      label: `Benchmark: ${b.ticker}`,
+      data: b.serie,
+      borderColor: b.ticker === 'SPY' ? '#0B1F3A' : b.ticker === 'QQQ' ? '#64748B' : '#06B6D4',
+      borderDash: [5, 5],
+      borderWidth: 1.9,
+      tension: 0.2,
+      pointRadius: 0
+    });
+  });
+
+  charts.genPerf = new Chart(ctx, {
+    type: 'line',
+    data: { labels: stage.fechas, datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
+      scales: {
+        y: { grid: { color: '#E2E8F0' }, title: { display: true, text: 'Base 100' } },
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } }
+      }
+    }
+  });
+}
+
+function renderGenTable(stage) {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const ofFilter = document.getElementById('oficialSelect').value;
+  const sortBy = document.getElementById('sortSelect').value;
+
+  let list = [...stage.participantes].filter(p => {
+    if (ofFilter !== 'ALL' && p.oficial !== ofFilter) return false;
+    if (q) {
+      const inName = p.nombre.toLowerCase().includes(q) || p.oficial.toLowerCase().includes(q);
+      const inTk = p.tickers.some(t => t.toLowerCase().includes(q));
+      if (!inName && !inTk) return false;
+    }
+    return true;
+  });
+
+  list.sort((a, b) => (b[sortBy] ?? -999) - (a[sortBy] ?? -999));
+
+  const tbody = document.getElementById('rankingBody');
+  tbody.innerHTML = '';
+
+  list.forEach((p, i) => {
+    const pos = i + 1;
+    const rankCls = pos === 1 ? 'rank-1' : pos === 2 ? 'rank-2' : pos === 3 ? 'rank-3' : '';
+    const chips = p.tickers.map(t => `<span class="ticker-chip">${t}</span>`).join('');
+
+    const tr = document.createElement('tr');
+    tr.className = 'main-row';
+    tr.innerHTML = `
+      <td><span class="rank-badge ${rankCls}">${pos}</span></td>
+      <td><strong>${p.nombre}</strong></td>
+      <td><span class="oficial-tag">${p.oficial}</span></td>
+      <td>${chips}</td>
+      <td class="num ${clsPct(p.retorno_pct)}">${fmtPct(p.retorno_pct)}</td>
+      <td class="num ${clsPct(p.retorno_semanal_pct)}">${fmtPct(p.retorno_semanal_pct)}</td>
+      <td class="num ${clsPct(p.alfa_spy_pct)}">${fmtPct(p.alfa_spy_pct)}</td>
+      <td class="num"><strong>${p.sharpe.toFixed(2)}</strong></td>
+      <td class="num neg">${fmtPct(p.max_drawdown_pct)}</td>
+      <td class="num"><button class="btn" style="padding:4px 10px; font-size:0.76rem; color:var(--accent); border-color:#BFDBFE;">🔍 Analizar</button></td>
+    `;
+    tr.addEventListener('click', () => switchToDetail(p.nombre));
+    tbody.appendChild(tr);
+  });
+}
+
+function renderOficialesTable(oficiales) {
+  const tbody = document.getElementById('oficialesBody');
+  tbody.innerHTML = oficiales.map((o, i) => {
+    const pos = i + 1;
+    const rankCls = pos === 1 ? 'rank-1' : pos === 2 ? 'rank-2' : pos === 3 ? 'rank-3' : '';
+    return `
+      <tr>
+        <td><span class="rank-badge ${rankCls}">${pos}</span></td>
+        <td><strong>${o.oficial}</strong></td>
+        <td class="num">${o.cantidad_ifas}</td>
+        <td class="num ${clsPct(o.retorno_promedio_pct)}">${fmtPct(o.retorno_promedio_pct)}</td>
+        <td class="num">${o.sharpe_promedio.toFixed(2)}</td>
+        <td>${o.mejor_ifa} <span class="${clsPct(o.mejor_ifa_ret)}">(${fmtPct(o.mejor_ifa_ret)})</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderTopTickers(tickers) {
+  const tbody = document.getElementById('topTickersBody');
+  if (!tickers.length) {
+    tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">Disponible en vistas semestrales.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = tickers.slice(0, 12).map(t => `
+    <tr>
+      <td><span class="ticker-chip">${t.ticker}</span></td>
+      <td class="num">${t.cantidad}</td>
+      <td class="num">${t.pct_carteras}%</td>
+      <td class="num ${clsPct(t.retorno_pct)}">${fmtPct(t.retorno_pct)}</td>
+    </tr>
+  `).join('');
+}
+
+function renderGenScatter(stage) {
+  const ctx = document.getElementById('genScatterChart').getContext('2d');
+  if (charts.genScatter) charts.genScatter.destroy();
+
+  const ifaPoints = stage.participantes.map(p => ({
+    x: p.volatilidad_pct,
+    y: p.retorno_pct,
+    label: `${p.nombre} (Sharpe ${p.sharpe.toFixed(2)})`
+  }));
+
+  const benchPoints = (stage.benchmarks || []).map(b => ({
+    x: b.volatilidad_pct || 14,
+    y: b.retorno_pct,
+    label: `Benchmark: ${b.ticker}`
+  }));
+
+  charts.genScatter = new Chart(ctx, {
+    type: 'scatter',
+    data: {
+      datasets: [
+        {
+          label: 'Carteras IFAs',
+          data: ifaPoints,
+          backgroundColor: 'rgba(0, 115, 230, 0.8)',
+          borderColor: '#0B1F3A',
+          pointRadius: 6,
+          pointHoverRadius: 8
+        },
+        {
+          label: 'Benchmarks',
+          data: benchPoints,
+          backgroundColor: '#F59E0B',
+          borderColor: '#B45309',
+          pointStyle: 'rectRot',
+          pointRadius: 7,
+          pointHoverRadius: 9
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: {
+          callbacks: {
+            label: (c) => `${c.raw.label}: Ret ${fmtPct(c.raw.y)} | Vol ${c.raw.x.toFixed(1)}%`
+          }
+        }
+      },
+      scales: {
+        x: { title: { display: true, text: 'Volatilidad Anualizada (%)' }, grid: { color: '#E2E8F0' } },
+        y: { title: { display: true, text: 'Retorno Acumulado (%)' }, grid: { color: '#E2E8F0' } }
+      }
+    }
+  });
+}
+
+/* ==========================================================================
+   PÁGINA 2: ANÁLISIS DETALLADO POR CARTERA INDIVIDUAL
+   ========================================================================== */
+function renderDetailPage(stage) {
+  const parts = stage.participantes;
+  const p = parts.find(x => x.nombre === selectedIfaName) || parts[0];
+  const rankPos = parts.findIndex(x => x.nombre === p.nombre) + 1;
+
+  const ifaSelectOptions = parts.map((item, idx) =>
+    `<option value="${item.nombre}" ${item.nombre === p.nombre ? 'selected' : ''}>#${idx + 1} · ${item.nombre} (${item.oficial}) — ${fmtPct(item.retorno_pct)}</option>`
+  ).join('');
+
+  const benchSelectOptions = [
+    `<option value="SPY">vs. SPY (S&P 500)</option>`,
+    `<option value="QQQ">vs. QQQ (Nasdaq 100)</option>`,
+    `<option value="ARGT">vs. ARGT (MSCI Argentina)</option>`,
+    `<option value="ACWI">vs. ACWI (MSCI World)</option>`,
+    `<option value="EEM">vs. EEM (Emergentes)</option>`,
+    ...(stage.consenso ? [`<option value="CONSENSO">vs. Consenso Equipo Marconi</option>`] : [])
+  ].join('');
+
+  const activosRows = (p.activos || []).map(a => {
+    const contrib = a.valido ? (a.retorno_pct * 0.20) : 0;
+    return `
+      <tr>
+        <td><span class="ticker-chip">${a.ticker}</span></td>
+        <td class="num">20,0%</td>
+        <td class="num ${clsPct(a.retorno_pct)}">${a.valido ? fmtPct(a.retorno_pct) : 'Ticker inválido'}</td>
+        <td class="num ${clsPct(contrib)}">${a.valido ? fmtPct(contrib) : '-'}</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('mainContent').innerHTML = `
+    <!-- SELECTOR DE CARTERA Y BENCHMARK -->
+    <div class="selector-hero">
+      <div>
+        <div style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:var(--accent); letter-spacing:0.04em;">Ficha de Cartera Individual · Posición #${rankPos} de ${parts.length}</div>
+        <h2 style="font-size:1.35rem; color:var(--navy); margin-top:2px;">${p.nombre} <span class="oficial-tag" style="vertical-align:middle; margin-left:6px;">Oficial: ${p.oficial}</span></h2>
+      </div>
+      <div class="controls">
+        <div>
+          <label style="display:block; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:3px;">SELECCIONAR CARTERA (IFA)</label>
+          <select id="detIfaSelect" style="min-width:270px; font-weight:700; border-color:#93C5FD;">${ifaSelectOptions}</select>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.72rem; font-weight:700; color:var(--muted); margin-bottom:3px;">COMPARAR CONTRA BENCHMARK</label>
+          <select id="detBenchSelect" style="min-width:200px; font-weight:600;">${benchSelectOptions}</select>
+        </div>
+      </div>
+    </div>
+
+    ${p.tesis ? `<div class="tesis-banner">📝 <strong>Tesis de inversión:</strong> "${p.tesis}"</div>` : ''}
+
+    <!-- MÉTRICAS COMPLETAS DE LA CARTERA -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Retorno Acumulado</div>
+        <div class="kpi-val ${clsPct(p.retorno_pct)}">${fmtPct(p.retorno_pct)}</div>
+        <div class="kpi-sub">Últimos 5 días: <span class="${clsPct(p.retorno_semanal_pct)}">${fmtPct(p.retorno_semanal_pct)}</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Alfa vs. Benchmark</div>
+        <div class="kpi-val" id="detAlfaVal">-</div>
+        <div class="kpi-sub" id="detBenchSub">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Ratio de Sharpe</div>
+        <div class="kpi-val">${p.sharpe.toFixed(2)}</div>
+        <div class="kpi-sub">Retorno ajustado por riesgo</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Volatilidad Anualizada</div>
+        <div class="kpi-val">${p.volatilidad_pct.toFixed(2)}%</div>
+        <div class="kpi-sub">Desvío estándar anualizado</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Máximo Drawdown</div>
+        <div class="kpi-val neg">${fmtPct(p.max_drawdown_pct)}</div>
+        <div class="kpi-sub">Peor caída desde máximos</div>
+      </div>
+    </div>
+
+    <!-- GRÁFICO EVOLUCIÓN CARTERA VS BENCHMARK -->
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">📈 Evolución Base 100 · ${p.nombre} vs. Benchmark</div>
+          <div style="font-size:0.78rem; color:var(--muted);">Trayectoria diaria acumulada desde el inicio del período</div>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="detPerfChart"></canvas>
+      </div>
+    </div>
+
+    <!-- DESGLOSE POR ACTIVO (TABLA + BARRAS) -->
+    <div class="two-col-eq">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">🧩 Composición y Contribución (20% c/u)</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Activo</th>
+                <th class="num">Peso</th>
+                <th class="num">Retorno Activo</th>
+                <th class="num">Aporte a Cartera</th>
+              </tr>
+            </thead>
+            <tbody>${activosRows}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">📊 Rendimiento Individual de los 5 Activos (%)</div>
+        </div>
+        <div class="chart-container-sm">
+          <canvas id="detAssetsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- CURVA DE DRAWDOWN INDIVIDUAL -->
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">📉 Perfil de Riesgo: Curva de Drawdown vs. Benchmark</div>
+          <div style="font-size:0.78rem; color:var(--muted);">Caída porcentual desde el máximo previo alcanzado en cada rueda</div>
+        </div>
+      </div>
+      <div class="chart-container-sm">
+        <canvas id="detDdChart"></canvas>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('detIfaSelect').addEventListener('change', (e) => {
+    selectedIfaName = e.target.value;
+    renderDetailPage(stage);
+  });
+  document.getElementById('detBenchSelect').addEventListener('change', () => {
+    updateDetailBenchComparison(stage, p);
+  });
+
+  renderDetailAssetsBar(p);
+  updateDetailBenchComparison(stage, p);
+}
+
+function getBenchObj(stage, benchVal) {
+  if (benchVal === 'CONSENSO' && stage.consenso) {
+    return { ticker: 'CONSENSO', nombre: 'Consenso Equipo Marconi', ...stage.consenso };
+  }
+  return (stage.benchmarks || []).find(b => b.ticker === benchVal) || (stage.benchmarks || [])[0];
+}
+
+function calcDrawdownSeries(base100Series) {
+  let peak = -Infinity;
+  return base100Series.map(val => {
+    if (val > peak) peak = val;
+    return Number((((val / peak) - 1) * 100).toFixed(2));
+  });
+}
+
+function updateDetailBenchComparison(stage, p) {
+  const benchVal = document.getElementById('detBenchSelect').value;
+  const bench = getBenchObj(stage, benchVal);
+
+  const alfaEl = document.getElementById('detAlfaVal');
+  const subEl = document.getElementById('detBenchSub');
+  if (bench) {
+    const spread = p.retorno_pct - bench.retorno_pct;
+    alfaEl.textContent = fmtPct(spread);
+    alfaEl.className = `kpi-val ${clsPct(spread)}`;
+    subEl.innerHTML = `${bench.ticker}: <span class="${clsPct(bench.retorno_pct)}">${fmtPct(bench.retorno_pct)}</span>`;
+  }
+
+  // 1. Line chart Base 100
+  const ctx1 = document.getElementById('detPerfChart').getContext('2d');
+  if (charts.detPerf) charts.detPerf.destroy();
+
+  const ds1 = [
+    {
+      label: `${p.nombre} (${p.oficial})`,
+      data: p.serie,
+      borderColor: '#0073E6',
+      backgroundColor: 'rgba(0, 115, 230, 0.10)',
+      fill: true,
+      borderWidth: 2.8,
+      tension: 0.2,
+      pointRadius: 0
+    }
+  ];
+  if (bench) {
+    ds1.push({
+      label: `Benchmark: ${bench.nombre || bench.ticker}`,
+      data: bench.serie,
+      borderColor: '#0B1F3A',
+      borderDash: [6, 5],
+      backgroundColor: 'transparent',
+      borderWidth: 2.2,
+      tension: 0.2,
+      pointRadius: 0
+    });
+  }
+
+  charts.detPerf = new Chart(ctx1, {
+    type: 'line',
+    data: { labels: stage.fechas, datasets: ds1 },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8 } } },
+      scales: {
+        y: { grid: { color: '#E2E8F0' }, title: { display: true, text: 'Base 100' } },
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } }
+      }
+    }
+  });
+
+  // 2. Drawdown chart
+  const ctx2 = document.getElementById('detDdChart').getContext('2d');
+  if (charts.detDd) charts.detDd.destroy();
+
+  const ds2 = [
+    {
+      label: `Drawdown ${p.nombre}`,
+      data: calcDrawdownSeries(p.serie),
+      borderColor: '#DC2626',
+      backgroundColor: 'rgba(220, 38, 38, 0.12)',
+      fill: true,
+      borderWidth: 2,
+      tension: 0.15,
+      pointRadius: 0
+    }
+  ];
+  if (bench) {
+    ds2.push({
+      label: `Drawdown ${bench.ticker}`,
+      data: calcDrawdownSeries(bench.serie),
+      borderColor: '#0B1F3A',
+      borderDash: [5, 4],
+      backgroundColor: 'transparent',
+      borderWidth: 1.8,
+      tension: 0.15,
+      pointRadius: 0
+    });
+  }
+
+  charts.detDd = new Chart(ctx2, {
+    type: 'line',
+    data: { labels: stage.fechas, datasets: ds2 },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { position: 'bottom' } },
+      scales: {
+        y: { grid: { color: '#E2E8F0' }, title: { display: true, text: 'Caída desde pico (%)' } },
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } }
+      }
+    }
+  });
+}
+
+function renderDetailAssetsBar(p) {
+  const ctx = document.getElementById('detAssetsChart').getContext('2d');
+  if (charts.detAssets) charts.detAssets.destroy();
+
+  const activos = p.activos || [];
+  const labels = activos.map(a => a.ticker);
+  const values = activos.map(a => a.retorno_pct);
+  const colors = values.map(v => v >= 0 ? 'rgba(5, 150, 105, 0.85)' : 'rgba(220, 38, 38, 0.85)');
+
+  charts.detAssets = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Retorno del Activo (%)',
+        data: values,
+        backgroundColor: colors,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { grid: { color: '#E2E8F0' }, title: { display: true, text: 'Retorno (%)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+document.getElementById('copyWaBtn').addEventListener('click', () => {
+  if (!DATA || !DATA[currentStage] || !DATA[currentStage].activa) return;
+  const st = DATA[currentStage];
+  const top5 = st.participantes.slice(0, 5);
+  const bestSharpe = [...st.participantes].sort((a, b) => b.sharpe - a.sharpe)[0];
+  const topOf = st.oficiales.slice(0, 3);
+  const spy = (st.benchmarks || []).find(b => b.ticker === 'SPY');
+  const qqq = (st.benchmarks || []).find(b => b.ticker === 'QQQ');
+
+  let txt = `🏆 *ETF & STOCK CHALLENGE 2027 – EQUIPO MARCONI*
+`;
+  txt += `📊 *${st.titulo}* (Actualizado: ${DATA.actualizado_el})
+
+`;
+  txt += `🥇 *Top 5 Carteras Individuales:*
+`;
+  top5.forEach((p, i) => {
+    txt += `${i + 1}. *${p.nombre}* (${p.oficial}): *${fmtPct(p.retorno_pct)}* | Sharpe: ${p.sharpe.toFixed(2)}
+`;
+  });
+  txt += `
+⚖️ *Mejor Ratio de Sharpe:* ${bestSharpe.nombre} (*${bestSharpe.sharpe.toFixed(2)}*)
+`;
+  txt += `
+🏛️ *Copa de Oficiales (Promedio IFAs):*
+`;
+  topOf.forEach((o, i) => {
+    txt += `${i + 1}. *${o.oficial}* (${o.cantidad_ifas} IFAs): *${fmtPct(o.retorno_promedio_pct)}*
+`;
+  });
+  if (spy || qqq) {
+    txt += `
+📈 *Benchmarks:* `;
+    if (spy) txt += `SPY ${fmtPct(spy.retorno_pct)} `;
+    if (qqq) txt += `| QQQ ${fmtPct(qqq.retorno_pct)}`;
+  }
+
+  navigator.clipboard.writeText(txt).then(() => {
+    const btn = document.getElementById('copyWaBtn');
+    const orig = btn.textContent;
+    btn.textContent = '✓ Podio copiado para WhatsApp';
+    setTimeout(() => btn.textContent = orig, 1800);
+  });
+});
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "torneo_nombre": "ETF & Stock Challenge 2027 – Equipo Marconi",
+  "actualizado_el": "Pendiente primera ejecución de GitHub Actions",
+  "apertura": {
+    "activa": false,
+    "preview_mode": false,
+    "titulo": "Torneo Apertura (S1)",
+    "start_date": "2027-01-04",
+    "end_date": "2027-06-30",
+    "fechas": [],
+    "participantes": [],
+    "oficiales": [],
+    "benchmarks": [],
+    "consenso": null,
+    "top_tickers": []
+  },
+  "clausura": {
+    "activa": false,
+    "preview_mode": false,
+    "titulo": "Torneo Clausura (S2)",
+    "start_date": "2027-07-01",
+    "end_date": "2027-12-30",
+    "fechas": [],
+    "participantes": [],
+    "oficiales": [],
+    "benchmarks": [],
+    "consenso": null,
+    "top_tickers": []
+  },
+  "anual": {
+    "activa": false
+  }
+}
