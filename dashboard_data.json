@@ -1,11 +1,11 @@
 {
   "torneo_nombre": "ETF & Stock Challenge 2027 – Equipo Marconi",
-  "actualizado_el": "29/12/2026 23:03 hs (ART)",
+  "actualizado_el": "30/12/2026 22:49 hs (ART)",
   "apertura": {
     "activa": true,
     "preview_mode": true,
-    "effective_start": "2026-11-14",
-    "effective_end": "2026-12-29",
+    "effective_start": "2026-11-15",
+    "effective_end": "2026-12-30",
     "titulo": "Torneo Apertura (S1)",
     "start_date": "2027-01-04",
     "end_date": "2027-06-30",
@@ -40,7 +40,8 @@
       "2026-12-23",
       "2026-12-24",
       "2026-12-28",
-      "2026-12-29"
+      "2026-12-29",
+      "2026-12-30"
     ],
     "participantes": [
       {
@@ -55,37 +56,37 @@
         ],
         "invalid_tickers": [],
         "tesis": "Cartera barbell de Beta neutral (~1,09) que captura el crecimiento estructural de IA y Cloud (NVDA, GOOGL) más el catalizador de producción de Vaca Muerta (VIST), balanceando volatilidad y drawdown con sectores defensivos (XLV, XLU).",
-        "retorno_pct": -4.96,
-        "retorno_semanal_pct": 1.5,
-        "volatilidad_pct": 35.27,
-        "sharpe": -1.16,
+        "retorno_pct": -5.34,
+        "retorno_semanal_pct": 1.15,
+        "volatilidad_pct": 34.69,
+        "sharpe": -1.24,
         "max_drawdown_pct": -12.57,
-        "alfa_spy_pct": -3.19,
+        "alfa_spy_pct": -3.26,
         "activos": [
           {
             "ticker": "NVDA",
             "valido": true,
-            "retorno_pct": -12.76
+            "retorno_pct": -13.83
           },
           {
             "ticker": "GOOGL",
             "valido": true,
-            "retorno_pct": -1.82
+            "retorno_pct": -3.38
           },
           {
             "ticker": "VIST",
             "valido": true,
-            "retorno_pct": -6.52
+            "retorno_pct": -5.91
           },
           {
             "ticker": "XLV",
             "valido": true,
-            "retorno_pct": -3.58
+            "retorno_pct": -3.39
           },
           {
             "ticker": "XLU",
             "valido": true,
-            "retorno_pct": -0.12
+            "retorno_pct": -0.21
           }
         ],
         "serie": [
@@ -119,7 +120,8 @@
           94.27,
           95.16,
           95.04,
-          95.04
+          94.66,
+          94.66
         ],
         "rank": 1
       }
@@ -128,12 +130,12 @@
       {
         "oficial": "Blanco Pan",
         "cantidad_ifas": 1,
-        "retorno_promedio_pct": -4.96,
-        "sharpe_promedio": -1.16,
+        "retorno_promedio_pct": -5.34,
+        "sharpe_promedio": -1.24,
         "drawdown_promedio_pct": -12.57,
         "mejor_ifa": "NB",
-        "mejor_ifa_ret": -4.96,
-        "alfa_spy_pct": -3.19,
+        "mejor_ifa_ret": -5.34,
+        "alfa_spy_pct": -3.26,
         "serie": [
           100.0,
           97.45,
@@ -165,7 +167,8 @@
           94.27,
           95.16,
           95.04,
-          95.04
+          94.66,
+          94.66
         ],
         "rank": 1
       }
@@ -174,10 +177,10 @@
       {
         "ticker": "SPY",
         "nombre": "S&P 500 (SPY)",
-        "retorno_pct": -1.77,
-        "retorno_semanal_pct": 0.97,
-        "volatilidad_pct": 26.2,
-        "sharpe": -0.61,
+        "retorno_pct": -2.08,
+        "retorno_semanal_pct": 1.04,
+        "volatilidad_pct": 25.77,
+        "sharpe": -0.7,
         "max_drawdown_pct": -8.72,
         "serie": [
           100.0,
@@ -210,16 +213,17 @@
           97.68,
           98.45,
           98.23,
-          98.23
+          97.92,
+          97.92
         ]
       },
       {
         "ticker": "QQQ",
         "nombre": "Nasdaq 100 (QQQ)",
-        "retorno_pct": -0.01,
-        "retorno_semanal_pct": 0.1,
-        "volatilidad_pct": 37.96,
-        "sharpe": 0.07,
+        "retorno_pct": -0.59,
+        "retorno_semanal_pct": 0.83,
+        "volatilidad_pct": 37.36,
+        "sharpe": -0.06,
         "max_drawdown_pct": -10.51,
         "serie": [
           100.0,
@@ -252,16 +256,17 @@
           99.79,
           100.31,
           99.99,
-          99.99
+          99.41,
+          99.41
         ]
       },
       {
         "ticker": "ACWI",
         "nombre": "MSCI World (ACWI)",
-        "retorno_pct": -2.42,
-        "retorno_semanal_pct": 0.76,
-        "volatilidad_pct": 24.81,
-        "sharpe": -0.88,
+        "retorno_pct": -2.67,
+        "retorno_semanal_pct": 0.89,
+        "volatilidad_pct": 24.4,
+        "sharpe": -0.96,
         "max_drawdown_pct": -8.65,
         "serie": [
           100.0,
@@ -294,16 +299,17 @@
           97.24,
           98.01,
           97.58,
-          97.58
+          97.33,
+          97.33
         ]
       },
       {
         "ticker": "ARGT",
         "nombre": "MSCI Argentina (ARGT)",
-        "retorno_pct": -0.71,
-        "retorno_semanal_pct": -0.03,
-        "volatilidad_pct": 31.08,
-        "sharpe": -0.18,
+        "retorno_pct": -0.98,
+        "retorno_semanal_pct": -1.31,
+        "volatilidad_pct": 30.57,
+        "sharpe": -0.25,
         "max_drawdown_pct": -12.46,
         "serie": [
           100.0,
@@ -336,15 +342,16 @@
           99.57,
           100.19,
           99.29,
-          99.29
+          99.02,
+          99.02
         ]
       },
       {
         "ticker": "EEM",
         "nombre": "Emergentes (EEM)",
-        "retorno_pct": -5.5,
-        "retorno_semanal_pct": -1.34,
-        "volatilidad_pct": 37.86,
+        "retorno_pct": -5.57,
+        "retorno_semanal_pct": 0.07,
+        "volatilidad_pct": 37.23,
         "sharpe": -1.18,
         "max_drawdown_pct": -11.62,
         "serie": [
@@ -378,18 +385,19 @@
           94.78,
           95.06,
           94.5,
-          94.5
+          94.43,
+          94.43
         ]
       }
     ],
     "consenso": {
       "nombre": "Consenso Equipo Marconi",
-      "retorno_pct": -4.96,
-      "retorno_semanal_pct": 1.5,
-      "volatilidad_pct": 35.28,
-      "sharpe": -1.16,
+      "retorno_pct": -5.34,
+      "retorno_semanal_pct": 1.15,
+      "volatilidad_pct": 34.69,
+      "sharpe": -1.24,
       "max_drawdown_pct": -12.57,
-      "alfa_spy_pct": -3.19,
+      "alfa_spy_pct": -3.26,
       "serie": [
         100.0,
         97.45,
@@ -421,7 +429,8 @@
         94.27,
         95.16,
         95.04,
-        95.04
+        94.66,
+        94.66
       ]
     },
     "top_tickers": [
@@ -429,31 +438,31 @@
         "ticker": "GOOGL",
         "cantidad": 1,
         "pct_carteras": 100.0,
-        "retorno_pct": -1.82
+        "retorno_pct": -3.38
       },
       {
         "ticker": "NVDA",
         "cantidad": 1,
         "pct_carteras": 100.0,
-        "retorno_pct": -12.76
+        "retorno_pct": -13.83
       },
       {
         "ticker": "VIST",
         "cantidad": 1,
         "pct_carteras": 100.0,
-        "retorno_pct": -6.52
+        "retorno_pct": -5.91
       },
       {
         "ticker": "XLU",
         "cantidad": 1,
         "pct_carteras": 100.0,
-        "retorno_pct": -0.12
+        "retorno_pct": -0.21
       },
       {
         "ticker": "XLV",
         "cantidad": 1,
         "pct_carteras": 100.0,
-        "retorno_pct": -3.58
+        "retorno_pct": -3.39
       }
     ]
   },
@@ -505,7 +514,8 @@
       "2026-12-23",
       "2026-12-24",
       "2026-12-28",
-      "2026-12-29"
+      "2026-12-29",
+      "2026-12-30"
     ],
     "participantes": [
       {
@@ -520,37 +530,37 @@
         ],
         "invalid_tickers": [],
         "tesis": "Cartera barbell de Beta neutral (~1,09) que captura el crecimiento estructural de IA y Cloud (NVDA, GOOGL) más el catalizador de producción de Vaca Muerta (VIST), balanceando volatilidad y drawdown con sectores defensivos (XLV, XLU).",
-        "retorno_pct": -4.96,
-        "retorno_semanal_pct": 1.5,
-        "volatilidad_pct": 35.27,
-        "sharpe": -1.16,
+        "retorno_pct": -5.34,
+        "retorno_semanal_pct": 1.15,
+        "volatilidad_pct": 34.69,
+        "sharpe": -1.24,
         "max_drawdown_pct": -12.57,
-        "alfa_spy_pct": -3.19,
+        "alfa_spy_pct": -3.26,
         "activos": [
           {
             "ticker": "NVDA",
             "valido": true,
-            "retorno_pct": -12.76
+            "retorno_pct": -13.83
           },
           {
             "ticker": "GOOGL",
             "valido": true,
-            "retorno_pct": -1.82
+            "retorno_pct": -3.38
           },
           {
             "ticker": "VIST",
             "valido": true,
-            "retorno_pct": -6.52
+            "retorno_pct": -5.91
           },
           {
             "ticker": "XLV",
             "valido": true,
-            "retorno_pct": -3.58
+            "retorno_pct": -3.39
           },
           {
             "ticker": "XLU",
             "valido": true,
-            "retorno_pct": -0.12
+            "retorno_pct": -0.21
           }
         ],
         "serie": [
@@ -584,7 +594,8 @@
           94.27,
           95.16,
           95.04,
-          95.04
+          94.66,
+          94.66
         ],
         "rank": 1
       }
@@ -593,12 +604,12 @@
       {
         "oficial": "Blanco Pan",
         "cantidad_ifas": 1,
-        "retorno_promedio_pct": -4.96,
-        "sharpe_promedio": -1.16,
+        "retorno_promedio_pct": -5.34,
+        "sharpe_promedio": -1.24,
         "drawdown_promedio_pct": -12.57,
         "mejor_ifa": "NB",
-        "mejor_ifa_ret": -4.96,
-        "alfa_spy_pct": -3.19,
+        "mejor_ifa_ret": -5.34,
+        "alfa_spy_pct": -3.26,
         "serie": [
           100.0,
           97.45,
@@ -630,7 +641,8 @@
           94.27,
           95.16,
           95.04,
-          95.04
+          94.66,
+          94.66
         ],
         "rank": 1
       }
@@ -639,10 +651,10 @@
       {
         "ticker": "SPY",
         "nombre": "S&P 500 (SPY)",
-        "retorno_pct": -1.77,
-        "retorno_semanal_pct": 0.97,
-        "volatilidad_pct": 26.2,
-        "sharpe": -0.61,
+        "retorno_pct": -2.08,
+        "retorno_semanal_pct": 1.04,
+        "volatilidad_pct": 25.77,
+        "sharpe": -0.7,
         "max_drawdown_pct": -8.72,
         "serie": [
           100.0,
@@ -675,16 +687,17 @@
           97.68,
           98.45,
           98.23,
-          98.23
+          97.92,
+          97.92
         ]
       },
       {
         "ticker": "QQQ",
         "nombre": "Nasdaq 100 (QQQ)",
-        "retorno_pct": -0.01,
-        "retorno_semanal_pct": 0.1,
-        "volatilidad_pct": 37.96,
-        "sharpe": 0.07,
+        "retorno_pct": -0.59,
+        "retorno_semanal_pct": 0.83,
+        "volatilidad_pct": 37.36,
+        "sharpe": -0.06,
         "max_drawdown_pct": -10.51,
         "serie": [
           100.0,
@@ -717,16 +730,17 @@
           99.79,
           100.31,
           99.99,
-          99.99
+          99.41,
+          99.41
         ]
       },
       {
         "ticker": "ACWI",
         "nombre": "MSCI World (ACWI)",
-        "retorno_pct": -2.42,
-        "retorno_semanal_pct": 0.76,
-        "volatilidad_pct": 24.81,
-        "sharpe": -0.88,
+        "retorno_pct": -2.67,
+        "retorno_semanal_pct": 0.89,
+        "volatilidad_pct": 24.4,
+        "sharpe": -0.96,
         "max_drawdown_pct": -8.65,
         "serie": [
           100.0,
@@ -759,16 +773,17 @@
           97.24,
           98.01,
           97.58,
-          97.58
+          97.33,
+          97.33
         ]
       },
       {
         "ticker": "ARGT",
         "nombre": "MSCI Argentina (ARGT)",
-        "retorno_pct": -0.71,
-        "retorno_semanal_pct": -0.03,
-        "volatilidad_pct": 31.08,
-        "sharpe": -0.18,
+        "retorno_pct": -0.98,
+        "retorno_semanal_pct": -1.31,
+        "volatilidad_pct": 30.57,
+        "sharpe": -0.25,
         "max_drawdown_pct": -12.46,
         "serie": [
           100.0,
@@ -801,15 +816,16 @@
           99.57,
           100.19,
           99.29,
-          99.29
+          99.02,
+          99.02
         ]
       },
       {
         "ticker": "EEM",
         "nombre": "Emergentes (EEM)",
-        "retorno_pct": -5.5,
-        "retorno_semanal_pct": -1.34,
-        "volatilidad_pct": 37.86,
+        "retorno_pct": -5.57,
+        "retorno_semanal_pct": 0.07,
+        "volatilidad_pct": 37.23,
         "sharpe": -1.18,
         "max_drawdown_pct": -11.62,
         "serie": [
@@ -843,18 +859,19 @@
           94.78,
           95.06,
           94.5,
-          94.5
+          94.43,
+          94.43
         ]
       }
     ],
     "consenso": {
       "nombre": "Consenso Equipo Marconi",
-      "retorno_pct": -4.96,
-      "retorno_semanal_pct": 1.5,
-      "volatilidad_pct": 35.28,
-      "sharpe": -1.16,
+      "retorno_pct": -5.34,
+      "retorno_semanal_pct": 1.15,
+      "volatilidad_pct": 34.69,
+      "sharpe": -1.24,
       "max_drawdown_pct": -12.57,
-      "alfa_spy_pct": -3.19,
+      "alfa_spy_pct": -3.26,
       "serie": [
         100.0,
         97.45,
@@ -886,7 +903,8 @@
         94.27,
         95.16,
         95.04,
-        95.04
+        94.66,
+        94.66
       ]
     },
     "top_tickers": [
@@ -894,31 +912,31 @@
         "ticker": "GOOGL",
         "cantidad": 1,
         "pct_carteras": 100.0,
-        "retorno_pct": -1.82
+        "retorno_pct": -3.38
       },
       {
         "ticker": "NVDA",
         "cantidad": 1,
         "pct_carteras": 100.0,
-        "retorno_pct": -12.76
+        "retorno_pct": -13.83
       },
       {
         "ticker": "VIST",
         "cantidad": 1,
         "pct_carteras": 100.0,
-        "retorno_pct": -6.52
+        "retorno_pct": -5.91
       },
       {
         "ticker": "XLU",
         "cantidad": 1,
         "pct_carteras": 100.0,
-        "retorno_pct": -0.12
+        "retorno_pct": -0.21
       },
       {
         "ticker": "XLV",
         "cantidad": 1,
         "pct_carteras": 100.0,
-        "retorno_pct": -3.58
+        "retorno_pct": -3.39
       }
     ]
   }
